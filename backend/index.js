@@ -1,4 +1,4 @@
-import { WebSocketServer } from 'ws'
+import { WebSocket, WebSocketServer } from 'ws'
 import express from 'express'
 
 const app=express();
@@ -14,8 +14,11 @@ wss.on('connection', (socket) => {
   console.log('Client connected')
 
   socket.on('message', (rawData) => {
-    console.log(rawData)
-    socket.send('Hello Sir')
+    wss.clients.forEach((client)=>{
+        if(client.readyState===WebSocket.OPEN){
+            client.send(rawData)
+        }
+    })
   })
 
   socket.on('error', (err) => {
