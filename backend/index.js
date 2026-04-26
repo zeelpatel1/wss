@@ -1,14 +1,21 @@
 import { WebSocketServer } from 'ws'
+import express from 'express'
 
-const wss = new WebSocketServer({ port: 3000 })
+const app=express();
+const PORT=process.env.PORT || 3000;
 
-console.log('WebSocket server running on port 3000')
+const server=app.listen(PORT,()=>{
+    console.log('Server running on 3000')
+})
+
+const wss = new WebSocketServer({ server })
 
 wss.on('connection', (socket) => {
   console.log('Client connected')
 
   socket.on('message', (rawData) => {
-    console.log(rawData.toString()) 
+    console.log(rawData)
+    socket.send('Hello Sir')
   })
 
   socket.on('error', (err) => {
