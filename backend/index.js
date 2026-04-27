@@ -14,6 +14,10 @@ wss.on('connection', (socket) => {
   console.log('Client connected')
 
   socket.on('message', (rawData) => {
+
+    const data=JSON.stringify(rawData.toString())
+    console.log(data)
+    
     wss.clients.forEach((client)=>{
         if(client!=socket && client.readyState===WebSocket.OPEN){
             client.send(rawData)
