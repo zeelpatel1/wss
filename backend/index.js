@@ -15,14 +15,33 @@ wss.on('connection', (socket) => {
 
   socket.on('message', (rawData) => {
 
-    const data=JSON.stringify(rawData.toString())
+    const data=JSON.parse(rawData.toString())
     console.log(data)
-    
-    wss.clients.forEach((client)=>{
-        if(client!=socket && client.readyState===WebSocket.OPEN){
-            client.send(rawData)
+
+    if(data.type==="join"){
+      socket.username=data.username
+
+      wss.clients.forEach((cleint)=>{
+        if(cleint!==socket && cleint.readyState===WebSocket.OPEN){
+          cleint.send(JSON.stringify({
+            type:"user-joined",
+            username:data.username,
+            message:`${data.username} joined the chat`
+          }))
         }
-    })
+      })
+    }
+
+    if(data.type==="chat"){
+      wss.clients.forEach((client)=>{
+        if(client!==socket && client.readyState===WebSocket.OPEN){
+          client.send(JSON.stringify({
+            type:"chat",
+            message:data.message
+          }))
+        }
+      })
+    }
   })
 
   socket.on('error', (err) => {
@@ -30,6 +49,6 @@ wss.on('connection', (socket) => {
   })
 
   socket.on('close', () => {
-    console.log('Client disconnected')
+    console.log(`${socket.username || "User"} disconnected`)
   })
 })
